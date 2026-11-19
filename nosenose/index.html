@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Casi compras - ESET UNQ Edition</title>
+
+    <!-- Tipografías + Tailwind CSS, Bootstrap & FontAwesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-slate-50 text-slate-900 relative min-h-screen pb-32">
+
+    <!-- Top Strip Institucional & Envios -->
+    <div class="bg-red-700 text-white px-4 py-1.5 text-[11px] md:text-xs font-bold border-b border-red-900">
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
+            <div class="flex items-center gap-2">
+                <span>📍</span>
+                <span>Quilmes y Ezpeleta, Buenos Aires · Envíos a todo el país</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <span>💳 Hasta 3 y 6 cuotas / Transferencia Alias ESET.UNQ</span>
+                <div id="user-session-area" class="flex items-center gap-2">
+                    <button onclick="openAuthModal()" class="bg-white text-red-700 px-2.5 py-0.5 rounded hover:bg-red-50 transition font-extrabold text-[11px]">
+                        <i class="fa-solid fa-user-lock"></i> Iniciar Sesión / Registrarse
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Principal Estilo Storefront (Logo + Buscador + Carrito) -->
+    <header class="bg-white border-b-4 border-red-600 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col lg:flex-row items-center justify-between gap-3">
+            <!-- Marca -->
+            <div class="flex items-center gap-3 cursor-pointer shrink-0" onclick="showCatalog()">
+                <div class="bg-red-600 text-white px-3 py-1.5 rounded font-black text-xs tracking-widest border-2 border-slate-900">
+                    ESET UNQ
+                </div>
+                <div>
+                    <span class="brand-title text-xl md:text-2xl font-bold text-red-600 block leading-none">Casi compras</span>
+                    <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Zona Sur Store</span>
+                </div>
+            </div>
+
+            <!-- Buscador Central -->
+            <div class="w-full lg:max-w-xl relative">
+                <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="search-input" oninput="searchProducts()" placeholder="¿Qué prenda o accesorio estás buscando?" class="w-full pl-9 pr-4 py-2 bg-slate-100 border border-slate-300 rounded-lg text-xs md:text-sm font-semibold focus:ring-2 focus:ring-red-600 focus:bg-white outline-none transition">
+            </div>
+
+            <!-- Acciones / Carrito -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="handleCartNavClick()" class="cg-cart-btn flex items-center gap-2 text-xs md:text-sm">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span>Carrito</span>
+                    <span id="cart-count" class="bg-red-600 text-white text-xs px-2 py-0.5 rounded-full font-extrabold">0</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Barra Secundaria de Categorías -->
+        <nav class="bg-red-600 text-white border-t border-red-700">
+            <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center gap-2 text-xs font-extrabold">
+                <button data-cat="todos" onclick="filterCategory('todos')" class="cg-nav-tab active">Todo el Catálogo</button>
+                <button data-cat="mujer" onclick="filterCategory('mujer')" class="cg-nav-tab">Mujer 👗</button>
+                <button data-cat="hombre" onclick="filterCategory('hombre')" class="cg-nav-tab">Hombre 👔</button>
+                <button data-cat="bebe" onclick="filterCategory('bebe')" class="cg-nav-tab">Bebé 👶</button>
+                <button data-cat="accesorios" onclick="filterCategory('accesorios')" class="cg-nav-tab">Accesorios 🎒</button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL DE VISTAS (SPA) -->
+    <main class="max-w-7xl mx-auto px-4 py-6">
+
+        <!-- VISTA 1: CATÁLOGO DE PRODUCTOS -->
+        <div id="view-catalog">
+            <!-- Tira de Beneficios / Promos (inspirada en tiras de cuotas/envíos) -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+                <div class="bg-white border border-slate-200 border-l-4 border-l-red-600 rounded-lg p-3 shadow-sm">
+                    <p class="text-xs font-extrabold text-slate-900 m-0">Envío sin cargo en Ezpeleta y Quilmes</p>
+                    <span class="text-[11px] text-slate-500 font-semibold">Coordinación ágil en Zona Sur y envíos al país</span>
+                </div>
+                <div class="bg-white border border-slate-200 border-l-4 border-l-red-600 rounded-lg p-3 shadow-sm">
+                    <p class="text-xs font-extrabold text-slate-900 m-0">Transferencia y Tarjetas</p>
+                    <span class="text-[11px] text-slate-500 font-semibold">Alias ESET.UNQ, Mercado Pago o efectivo al retirar</span>
+                </div>
+                <div class="bg-white border border-slate-200 border-l-4 border-l-red-600 rounded-lg p-3 shadow-sm">
+                    <p class="text-xs font-extrabold text-slate-900 m-0">Precios finales con IVA incluido</p>
+                    <span class="text-[11px] text-slate-500 font-semibold">Selección de Mujer, Hombre, Bebé y Accesorios</span>
+                </div>
+            </div>
+
+            <!-- Encabezado de Sección -->
+            <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
+                <div>
+                    <h1 id="catalog-heading" class="brand-title text-xl md:text-2xl font-bold text-slate-900 m-0">Productos destacados</h1>
+                    <p id="catalog-count-label" class="text-xs text-slate-500 font-semibold m-0 mt-0.5">Mostrando todos los artículos disponibles</p>
+                </div>
+            </div>
+
+            <!-- Grilla de Productos -->
+            <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <!-- Se llena dinámicamente con JS -->
+            </div>
+        </div>
+
+        <!-- VISTA 2: DETALLE DE PRODUCTO -->
+        <div id="view-detail" class="hidden bg-white p-6 rounded-xl shadow-md border border-slate-200">
+            <button onclick="showCatalog()" class="mb-4 text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-2 rounded-lg border border-slate-300 transition">
+                <i class="fa-solid fa-arrow-left mr-1"></i> Volver al Catálogo
+            </button>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div class="bg-slate-100 rounded-xl overflow-hidden flex items-center justify-center border border-slate-200 h-80">
+                    <img id="detail-img" src="" alt="Producto" class="w-full h-full object-cover">
+                </div>
+                <div class="space-y-4">
+                    <span id="detail-badge" class="bg-red-100 text-red-700 text-xs font-extrabold px-3 py-1 rounded uppercase tracking-wider inline-block"></span>
+                    <h2 id="detail-title" class="brand-title text-2xl md:text-3xl font-bold text-slate-900"></h2>
+                    <p id="detail-desc" class="text-sm text-slate-600 bg-slate-50 p-3.5 rounded-lg border border-slate-200 leading-relaxed"></p>
+                    <div>
+                        <span class="block text-[11px] font-bold text-slate-400 line-through" id="detail-old-price"></span>
+                        <div class="price-tag text-3xl font-bold text-red-600" id="detail-price"></div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                        <button onclick="addCurrentToCart()" class="cg-btn-outline flex-1 py-3 px-4 rounded-lg text-sm font-extrabold transition">
+                            <i class="fa-solid fa-cart-plus mr-1"></i> Añadir al Carrito
+                        </button>
+                        <button onclick="buyNowCurrent()" class="cg-btn-primary flex-1 py-3 px-4 rounded-lg text-sm font-extrabold transition">
+                            Comprar Ahora
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VISTA 3: CARRITO Y CHECKOUT -->
+        <div id="view-cart" class="hidden bg-white p-6 rounded-xl shadow-md border border-slate-200">
+            <button onclick="showCatalog()" class="mb-4 text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-2 rounded-lg border border-slate-300 transition">
+                <i class="fa-solid fa-arrow-left mr-1"></i> Seguir Comprando
+            </button>
+            <h2 class="brand-title text-2xl font-bold mb-4 text-slate-900">
+                <i class="fa-solid fa-basket-shopping text-red-600 mr-2"></i>Tu Carrito de Compras
+            </h2>
+
+            <div id="cart-items-container" class="space-y-3 mb-6 divide-y divide-slate-200">
+                <!-- Items del carrito -->
+            </div>
+
+            <div class="border-t-2 border-slate-200 pt-4 flex justify-between items-center mb-6 bg-red-50/60 px-4 py-3 rounded-xl">
+                <span class="text-sm md:text-base font-extrabold text-slate-800 uppercase tracking-wide">Total a pagar:</span>
+                <span id="cart-total-price" class="price-tag text-2xl md:text-3xl font-bold text-red-600">$ 0</span>
+            </div>
+
+            <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-4">
+                <h3 class="font-extrabold text-sm text-slate-900 uppercase tracking-wide">Datos de Envío y Pago (Ezpeleta / Todo el país)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <input type="text" id="checkout-name" placeholder="Nombre y Apellido" class="border border-slate-300 bg-white p-2.5 rounded-lg text-xs font-semibold focus:border-red-600 outline-none">
+                    <input type="text" id="checkout-address" placeholder="Dirección (Ej: Av. San Martín 1200, Ezpeleta)" class="border border-slate-300 bg-white p-2.5 rounded-lg text-xs font-semibold focus:border-red-600 outline-none">
+                    <input type="text" id="checkout-dni" placeholder="DNI" class="border border-slate-300 bg-white p-2.5 rounded-lg text-xs font-semibold focus:border-red-600 outline-none">
+                    <select id="checkout-payment" class="border border-slate-300 bg-white p-2.5 rounded-lg text-xs font-extrabold focus:border-red-600 outline-none">
+                        <option value="mp">Mercado Pago / Tarjeta (Débito/Crédito)</option>
+                        <option value="transferencia">Transferencia Bancaria (Alias ESET.UNQ)</option>
+                        <option value="efectivo">Efectivo al retirar por Ezpeleta</option>
+                    </select>
+                </div>
+                <button onclick="processCheckout()" class="cg-btn-primary w-full py-3.5 rounded-lg text-sm font-extrabold uppercase tracking-wider transition">
+                    Finalizar Compra 🛒
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer Multicolumna Estilo Storefront -->
+    <footer class="bg-white border-t-4 border-red-600 mt-12 pt-8 pb-24 text-xs text-slate-600">
+        <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+            <div>
+                <h4 class="brand-title text-sm font-bold text-slate-900 mb-2">Casi compras · ESET UNQ</h4>
+                <p class="leading-relaxed">Tienda de indumentaria y accesorios para Mujer, Hombre y Bebé. Operamos desde Quilmes y Ezpeleta con envíos a todo el país.</p>
+            </div>
+            <div>
+                <h4 class="font-extrabold text-slate-900 uppercase tracking-wider mb-2">Categorías</h4>
+                <ul class="space-y-1.5 p-0 m-0 list-none font-semibold">
+                    <li><button onclick="filterCategory('mujer')" class="hover:text-red-600">Ropa de Mujer</button></li>
+                    <li><button onclick="filterCategory('hombre')" class="hover:text-red-600">Ropa de Hombre</button></li>
+                    <li><button onclick="filterCategory('bebe')" class="hover:text-red-600">Ropa de Bebé</button></li>
+                    <li><button onclick="filterCategory('accesorios')" class="hover:text-red-600">Accesorios</button></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-extrabold text-slate-900 uppercase tracking-wider mb-2">Atención y Pagos</h4>
+                <ul class="space-y-1.5 p-0 m-0 list-none font-semibold">
+                    <li>Alias transferencia: <span class="text-red-600 font-extrabold">ESET.UNQ</span></li>
+                    <li>Contacto: <span class="text-slate-900 font-bold">esetunq@gmail.com</span></li>
+                    <li>Retiro y entregas: Ezpeleta / Quilmes</li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-extrabold text-slate-900 uppercase tracking-wider mb-2">Tu Cuenta</h4>
+                <p class="mb-2">Iniciá sesión para gestionar tu carrito y confirmar pedidos.</p>
+                <button onclick="openAuthModal()" class="cg-btn-outline px-3 py-1.5 rounded-lg font-extrabold text-xs">
+                    Gestionar cuenta
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- NOTIFICACIÓN FLOTANTE DE CARRITO (SIN ALERT) -->
+    <div id="cart-toast" class="fixed bottom-4 left-4 z-50 hidden max-w-sm bg-white border-2 border-red-600 shadow-2xl rounded-xl p-3.5 transition-all">
+        <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-full bg-red-600 text-white flex items-center justify-center text-xs shrink-0">
+                    <i class="fa-solid fa-check"></i>
+                </span>
+                <div>
+                    <p id="cart-toast-text" class="text-xs font-extrabold text-slate-900 m-0">Agregado al carrito</p>
+                    <p class="text-[11px] text-slate-500 m-0">Listo para revisar o finalizar compra</p>
+                </div>
+            </div>
+            <button onclick="handleCartNavClick()" class="bg-red-600 hover:bg-red-700 text-white text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg shrink-0 transition">
+                Ver carrito
+            </button>
+        </div>
+    </div>
+
+    <!-- CHATBOT DE ATENCIÓN AL CLIENTE -->
+    <div id="chatbot-container" class="fixed bottom-4 right-4 z-50 w-80 bg-white rounded-xl shadow-2xl border-2 border-slate-900 overflow-hidden transition-all duration-300">
+        <div class="bg-red-600 text-white p-3 flex justify-between items-center border-b-2 border-slate-900">
+            <div class="flex items-center gap-2">
+                <div class="w-2.5 h-2.5 bg-white rounded-full animate-pulse"></div>
+                <span class="font-extrabold text-xs tracking-wider uppercase">Asistente Casi Compras</span>
+            </div>
+            <button onclick="toggleChatbot()" class="text-white hover:text-red-100 text-xs px-1">
+                <i class="fa-solid fa-minus"></i>
+            </button>
+        </div>
+        <div id="chat-messages" class="h-52 p-3 overflow-y-auto text-xs space-y-2 bg-slate-50 font-medium">
+            <div class="bg-red-50 border border-red-200 p-2.5 rounded-lg max-w-[92%] text-slate-800">
+                ¡Hola! Soy el asistente de <b>Casi compras</b>. Preguntame por ropa de <b>mujer, hombre, bebé o accesorios</b>, precios, talles, envíos en Ezpeleta o escribinos a <b>esetunq@gmail.com</b>.
+            </div>
+        </div>
+        <form id="chat-form" onsubmit="handleChatSubmit(event)" class="p-2 bg-white border-t flex gap-1.5">
+            <input type="text" id="chat-input" placeholder="Ej: busco algo de mujer o envíos..." class="flex-1 border border-slate-300 text-xs p-2 rounded-lg outline-none focus:border-red-600">
+            <button type="submit" class="bg-red-600 text-white px-3 py-2 rounded-lg text-xs font-extrabold hover:bg-red-700 transition">
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
+        </form>
+    </div>
+
+    <!-- MODAL DE AUTENTICACIÓN OBLIGATORIA PARA COMPRAR -->
+    <div id="auth-modal" class="fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4 hidden backdrop-blur-sm">
+        <div class="bg-white rounded-xl shadow-2xl max-w-sm w-full p-6 relative border-4 border-red-600">
+            <button onclick="closeAuthModal()" class="absolute top-3 right-3 text-slate-400 hover:text-red-600 transition">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            <h3 id="auth-title" class="brand-title text-xl font-bold text-slate-900 mb-1">Crear Cuenta / Iniciar Sesión</h3>
+            <p id="auth-subtitle" class="text-xs text-slate-600 mb-4 font-medium">
+                Necesitás tener una cuenta iniciada para comprar o ver tu carrito en Casi compras.
+            </p>
+
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-700 mb-1">Correo Electrónico:</label>
+                    <input type="email" id="auth-email" required placeholder="tucuenta@gmail.com" class="w-full border border-slate-300 rounded-lg p-2.5 text-xs font-semibold outline-none focus:border-red-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-700 mb-1">Contraseña:</label>
+                    <input type="password" id="auth-pass" required minlength="4" placeholder="••••••••" class="w-full border border-slate-300 rounded-lg p-2.5 text-xs font-semibold outline-none focus:border-red-600">
+                </div>
+                <button type="submit" class="cg-btn-primary w-full py-2.5 rounded-lg text-xs font-extrabold uppercase tracking-wider transition">
+                    Acceder / Registrarse
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- LÓGICA JAVASCRIPT Y CATÁLOGO -->
+    <script>
+        const products = [
+            // MUJER
+            { id: 1, name: "Campera Denim Clásica Mujer", category: "mujer", price: 58900, oldPrice: 69000, image: "https://encrypted-tbn1.gstatic.com/licensed-image?q=tbn:ANd9GcQ-n-FvmUGv86YBurg8V_Ykab80heAWx0oulclTKUo4lBTcnGOKmMa9xZotf5egXUupICg4oaAhLD2DVJE", desc: "Campera de jean con calce moderno, costuras reforzadas y botones metálicos. Talles S al XL." },
+            { id: 2, name: "Blazer Sastrero Liviano Mujer", category: "mujer", price: 64500, oldPrice: 74000, image: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=500", desc: "Corte entallado con forrería suave, ideal para media estación, oficina o salidas." },
+            { id: 3, name: "Sweater Tejido Punto Fino Mujer", category: "mujer", price: 39900, oldPrice: 46000, image: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=500", desc: "Tejido suave y abrigado, cuello redondo y terminaciones en ribb elástico." },
+
+            // HOMBRE
+            { id: 4, name: "Remera Oversize Algodón Hombre", category: "hombre", price: 22900, oldPrice: 27500, image: "https://http2.mlstatic.com/D_NQ_NP_707106-MLA114970844743_072026-O.webp", desc: "Remera urbana estilo streetwear de algodón peinado, caída cómoda y resistente al lavado." },
+            { id: 5, name: "Camisa Manga Larga Casual Hombre", category: "hombre", price: 41000, oldPrice: 48000, image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=500", desc: "Tela fresca con caída prolija, ideal para usar suelta o con jeans y zapatillas." },
+            { id: 6, name: "Pantalón Chino Gabardina Hombre", category: "hombre", price: 47500, oldPrice: 55000, image: "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=500", desc: "Gabardina con leve elastano para mayor comodidad en el día a día en Quilmes o CABA." },
+
+            // BEBÉ
+            { id: 7, name: "Set 5 Piezas Bebé Puro Algodón", category: "bebe", price: 34900, oldPrice: 41000, image: "https://http2.mlstatic.com/D_NQ_NP_833112-MLA101089685620_122025-O.webp", desc: "Conjunto hipoalergénico de algodón suave pensado para recién nacidos y primeros meses." },
+            { id: 8, name: "Body Manga Larga Algodón Bebé", category: "bebe", price: 14500, oldPrice: 17500, image: "https://images.unsplash.com/photo-1522771930-78848d9293e8?w=500", desc: "Broches a presión libres de níquel para cambios rápidos y cómodos." },
+            { id: 9, name: "Enterito Abrigado Tejido Bebé", category: "bebe", price: 29800, oldPrice: 34900, image: "https://images.unsplash.com/photo-1519689680058-324335c77eba?w=500", desc: "Prenda liviana y abrigada con costuras suaves para cuidar la piel del bebé." },
+
+            // ACCESORIOS
+            { id: 10, name: "Mochila Urbana Negra ESET", category: "accesorios", price: 38500, oldPrice: 44000, image: "https://acdn-us.mitiendanube.com/stores/004/419/408/products/382993_aa_mochila-fashion-negra-52137e4bfdcf87c90817701270215389-1024-1024.webp", desc: "Mochila práctica con compartimientos amplios y correas regulables para uso diario o facultad." },
+            { id: 11, name: "Gorra Cap Urbana Bordada", category: "accesorios", price: 16900, oldPrice: 20000, image: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=500", desc: "Visera curva con cierre ajustable traseros para adaptarse a cualquier medida." },
+            { id: 12, name: "Cinturón Cuero Sintético Clásico", category: "accesorios", price: 13500, oldPrice: 16000, image: "https://images.unsplash.com/photo-1624222247344-550fb60583dc?w=500", desc: "Hebilla metálica resistente, combina con pantalones de vestir, gabardina o jean." }
+        ];
+
+        const categoryLabels = {
+            todos: "Productos destacados",
+            mujer: "Ropa de Mujer",
+            hombre: "Ropa de Hombre",
+            bebe: "Ropa de Bebé",
+            accesorios: "Accesorios"
+        };
+
+        let cart = [];
+        let currentProductId = null;
+        let currentUser = localStorage.getItem('eset_user') || null;
+        let activeCategory = 'todos';
+        let pendingCartAction = false;
+        let toastTimeout = null;
+
+        window.onload = () => {
+            renderCatalog(products);
+            updateUserUI();
+        };
+
+        function showCartToast(message) {
+            const toast = document.getElementById('cart-toast');
+            const textEl = document.getElementById('cart-toast-text');
+            textEl.innerText = message;
+            toast.classList.remove('hidden');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3500);
+        }
+
+        function updateCatalogMeta(count) {
+            document.getElementById('catalog-heading').innerText = categoryLabels[activeCategory] || "Productos";
+            document.getElementById('catalog-count-label').innerText =
+                `Mostrando ${count} ${count === 1 ? 'artículo disponible' : 'artículos disponibles'}`;
+        }
+
+        function renderCatalog(items) {
+            const grid = document.getElementById('product-grid');
+            updateCatalogMeta(items.length);
+
+            if (items.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white p-6 rounded-xl border text-center text-sm text-slate-500">No encontramos prendas con ese filtro. Probá con otra categoría o palabra clave.</div>`;
+                return;
+            }
+            grid.innerHTML = items.map(p => `
+                <div class="cg-card bg-white rounded-lg border border-slate-200 p-3.5 flex flex-col justify-between transition">
+                    <div>
+                        <div onclick="viewDetail(${p.id})" class="cursor-pointer overflow-hidden rounded-lg mb-3 bg-slate-100 border border-slate-200 aspect-[4/3]">
+                            <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover hover:scale-105 transition duration-300">
+                        </div>
+                        <span class="text-[10px] bg-red-100 text-red-700 font-extrabold px-2 py-0.5 rounded uppercase tracking-wider">${p.category}</span>
+                        <h3 onclick="viewDetail(${p.id})" class="cursor-pointer font-bold text-sm text-slate-900 mt-1.5 leading-snug line-clamp-2 hover:text-red-600 transition">${p.name}</h3>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-slate-100">
+                        <span class="block text-[11px] text-slate-400 font-semibold line-through">$ ${p.oldPrice.toLocaleString('es-AR')}</span>
+                        <div class="price-tag text-lg font-bold text-red-600 mb-2.5">$ ${p.price.toLocaleString('es-AR')}</div>
+                        <div class="flex gap-1.5">
+                            <button onclick="viewDetail(${p.id})" class="cg-btn-soft flex-1 font-extrabold py-1.5 rounded text-xs uppercase tracking-wide transition">Ver más</button>
+                            <button onclick="addToCart(${p.id})" title="Añadir al carrito" class="cg-btn-primary px-3 py-1.5 rounded text-xs font-extrabold transition">
+                                <i class="fa-solid fa-cart-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function setActiveCategoryButton(cat) {
+            activeCategory = cat;
+            document.querySelectorAll('.cg-nav-tab').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.cat === cat);
+            });
+        }
+
+        function filterCategory(cat) {
+            setActiveCategoryButton(cat);
+            showCatalog();
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+            applyFilters(cat, query);
+        }
+
+        function searchProducts() {
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+            applyFilters(activeCategory, query);
+        }
+
+        function applyFilters(cat, query) {
+            const filtered = products.filter(p => {
+                const matchesCat = cat === 'todos' || p.category === cat;
+                const matchesQuery = !query ||
+                    p.name.toLowerCase().includes(query) ||
+                    p.desc.toLowerCase().includes(query) ||
+                    p.category.toLowerCase().includes(query);
+                return matchesCat && matchesQuery;
+            });
+            renderCatalog(filtered);
+        }
+
+        function viewDetail(id) {
+            const p = products.find(prod => prod.id === id);
+            currentProductId = id;
+            document.getElementById('detail-img').src = p.image;
+            document.getElementById('detail-title').innerText = p.name;
+            document.getElementById('detail-desc').innerText = p.desc;
+            document.getElementById('detail-old-price').innerText = `$ ${p.oldPrice.toLocaleString('es-AR')}`;
+            document.getElementById('detail-price').innerText = `$ ${p.price.toLocaleString('es-AR')}`;
+            document.getElementById('detail-badge').innerText = p.category.toUpperCase();
+
+            document.getElementById('view-catalog').classList.add('hidden');
+            document.getElementById('view-cart').classList.add('hidden');
+            document.getElementById('view-detail').classList.remove('hidden');
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        function showCatalog() {
+            document.getElementById('view-detail').classList.add('hidden');
+            document.getElementById('view-cart').classList.add('hidden');
+            document.getElementById('view-catalog').classList.remove('hidden');
+        }
+
+        function handleCartNavClick() {
+            if (!currentUser) {
+                pendingCartAction = true;
+                openAuthModal("Iniciá sesión o creá tu cuenta para acceder a tu carrito y comprar.");
+                return;
+            }
+            showCart();
+        }
+
+        function showCart() {
+            if (!currentUser) {
+                pendingCartAction = true;
+                openAuthModal("Iniciá sesión o creá tu cuenta para acceder a tu carrito y comprar.");
+                return;
+            }
+            document.getElementById('view-catalog').classList.add('hidden');
+            document.getElementById('view-detail').classList.add('hidden');
+            document.getElementById('view-cart').classList.remove('hidden');
+            renderCartItems();
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        function addToCart(id, silentToast = false) {
+            const p = products.find(prod => prod.id === id);
+            if (!p) return;
+            const existing = cart.find(item => item.id === id);
+            if (existing) existing.qty++;
+            else cart.push({...p, qty: 1});
+            updateCartCount();
+            if (!silentToast) {
+                showCartToast(`"${p.name}" está en tu carrito`);
+            }
+            if (!document.getElementById('view-cart').classList.contains('hidden')) {
+                renderCartItems();
+            }
+        }
+
+        function addCurrentToCart() {
+            if (currentProductId) addToCart(currentProductId);
+        }
+
+        function buyNowCurrent() {
+            if (!currentProductId) return;
+            if (!currentUser) {
+                addToCart(currentProductId, true);
+                pendingCartAction = true;
+                openAuthModal("Para comprar este producto tenés que crear una cuenta o iniciar sesión.");
+                return;
+            }
+            addToCart(currentProductId, true);
+            showCart();
+        }
+
+        function changeCartQty(id, delta) {
+            const item = cart.find(prod => prod.id === id);
+            if (!item) return;
+            item.qty += delta;
+            if (item.qty <= 0) {
+                removeFromCart(id);
+                return;
+            }
+            updateCartCount();
+            renderCartItems();
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCartCount();
+            renderCartItems();
+        }
+
+        function updateCartCount() {
+            const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
+            document.getElementById('cart-count').innerText = totalQty;
+        }
+
+        function renderCartItems() {
+            const container = document.getElementById('cart-items-container');
+            if (cart.length === 0) {
+                container.innerHTML = '<p class="text-sm text-slate-500 italic py-4">Tu carrito está vacío. Agregá alguna prenda del catálogo.</p>';
+                document.getElementById('cart-total-price').innerText = '$ 0';
+                return;
+            }
+            container.innerHTML = cart.map(item => `
+                <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 py-3">
+                    <div class="flex items-center gap-3">
+                        <img src="${item.image}" alt="${item.name}" class="w-14 h-14 object-cover rounded-lg border border-slate-200 shrink-0">
+                        <div>
+                            <span class="font-extrabold text-sm text-slate-900 block">${item.name}</span>
+                            <span class="text-xs text-slate-500 font-semibold">Unitario: $ ${item.price.toLocaleString('es-AR')}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between sm:justify-end gap-4">
+                        <div class="flex items-center border border-slate-300 rounded-lg bg-slate-50">
+                            <button onclick="changeCartQty(${item.id}, -1)" class="px-2.5 py-1 text-xs font-extrabold text-slate-700 hover:text-red-600">-</button>
+                            <span class="px-2.5 py-1 text-xs font-extrabold text-slate-900">${item.qty}</span>
+                            <button onclick="changeCartQty(${item.id}, 1)" class="px-2.5 py-1 text-xs font-extrabold text-slate-700 hover:text-red-600">+</button>
+                        </div>
+                        <div class="price-tag font-bold text-sm text-red-600 min-w-[90px] text-right">
+                            $ ${(item.price * item.qty).toLocaleString('es-AR')}
+                        </div>
+                        <button onclick="removeFromCart(${item.id})" title="Eliminar producto" class="text-xs font-extrabold text-red-600 hover:text-white hover:bg-red-600 border border-red-600 px-2.5 py-1.5 rounded-lg transition">
+                            <i class="fa-solid fa-trash mr-1"></i>Eliminar
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            const total = cart.reduce((acc, item) => acc + (item.price * item.qty), 0);
+            document.getElementById('cart-total-price').innerText = `$ ${total.toLocaleString('es-AR')}`;
+        }
+
+        function processCheckout() {
+            if (!currentUser) {
+                pendingCartAction = true;
+                openAuthModal("Tenés que crear una cuenta o iniciar sesión para confirmar la compra.");
+                return;
+            }
+            if (cart.length === 0) {
+                showCartToast("Tu carrito está vacío");
+                return;
+            }
+            const name = document.getElementById('checkout-name').value.trim();
+            const address = document.getElementById('checkout-address').value.trim();
+            if (!name || !address) {
+                showCartToast("Completá nombre y dirección de envío");
+                return;
+            }
+            showCartToast(`Pedido confirmado para ${name}. Comprobante enviado a ${currentUser}`);
+            cart = [];
+            updateCartCount();
+            showCatalog();
+        }
+
+        // Sistema de Autenticación
+        function openAuthModal(customMsg) {
+            const sub = document.getElementById('auth-subtitle');
+            sub.innerText = customMsg || "Ingresá tus datos para gestionar tus compras en Zona Sur.";
+            document.getElementById('auth-modal').classList.remove('hidden');
+        }
+
+        function closeAuthModal() {
+            pendingCartAction = false;
+            document.getElementById('auth-modal').classList.add('hidden');
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim();
+            currentUser = email;
+            localStorage.setItem('eset_user', email);
+            updateUserUI();
+            const shouldOpenCart = pendingCartAction;
+            pendingCartAction = false;
+            document.getElementById('auth-modal').classList.add('hidden');
+            showCartToast(`Sesión iniciada como ${email}`);
+            if (shouldOpenCart) {
+                showCart();
+            }
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            localStorage.removeItem('eset_user');
+            updateUserUI();
+            showCatalog();
+            showCartToast("Cerraste sesión correctamente");
+        }
+
+        function updateUserUI() {
+            const area = document.getElementById('user-session-area');
+            if (currentUser) {
+                area.innerHTML = `
+                    <span class="text-red-100 text-[11px] font-bold hidden sm:inline">👤 ${currentUser}</span>
+                    <button onclick="logoutUser()" class="bg-slate-900 text-white hover:bg-red-950 px-2 py-0.5 rounded text-[11px] font-extrabold transition">Cerrar Sesión</button>
+                `;
+            } else {
+                area.innerHTML = `
+                    <button onclick="openAuthModal()" class="bg-white text-red-700 px-2.5 py-0.5 rounded hover:bg-red-50 transition font-extrabold text-[11px]">
+                        <i class="fa-solid fa-user-lock"></i> Iniciar Sesión / Registrarse
+                    </button>
+                `;
+            }
+        }
+
+        // Chatbot inteligente según lo que pida el cliente
+        function generateSmartReply(rawText) {
+            const q = rawText.toLowerCase().trim();
+
+            if (q.includes('mujer') || q.includes('femenin') || q.includes('campera') || q.includes('blazer') || q.includes('sweater')) {
+                const items = products.filter(p => p.category === 'mujer');
+                filterCategory('mujer');
+                return `Te filtré la sección <b>Mujer</b>. Tenemos: ${items.map(i => `${i.name} ($${i.price.toLocaleString('es-AR')})`).join(', ')}.`;
+            }
+
+            if (q.includes('hombre') || q.includes('masculin') || q.includes('camisa') || q.includes('chino')) {
+                const items = products.filter(p => p.category === 'hombre');
+                filterCategory('hombre');
+                return `Te mostré la sección <b>Hombre</b>. Opciones disponibles: ${items.map(i => `${i.name} ($${i.price.toLocaleString('es-AR')})`).join(', ')}.`;
+            }
+
+            if (q.includes('bebe') || q.includes('bebé') || q.includes('recien') || q.includes('body') || q.includes('enterito')) {
+                const items = products.filter(p => p.category === 'bebe');
+                filterCategory('bebe');
+                return `Filtré <b>Bebé</b> con prendas suaves de algodón: ${items.map(i => `${i.name} ($${i.price.toLocaleString('es-AR')})`).join(', ')}.`;
+            }
+
+            if (q.includes('accesorio') || q.includes('mochila') || q.includes('gorra') || q.includes('cinturon') || q.includes('cinturón')) {
+                const items = products.filter(p => p.category === 'accesorios');
+                filterCategory('accesorios');
+                return `Mostrando <b>Accesorios</b>: ${items.map(i => `${i.name} ($${i.price.toLocaleString('es-AR')})`).join(', ')}.`;
+            }
+
+            if (q.includes('barato') || q.includes('economico') || q.includes('económico') || q.includes('precio') || q.includes('cuanto') || q.includes('cuánto')) {
+                const sorted = [...products].sort((a, b) => a.price - b.price).slice(0, 3);
+                return `Las opciones más accesibles hoy son: ${sorted.map(i => `${i.name} ($${i.price.toLocaleString('es-AR')})`).join(' · ')}.`;
+            }
+
+            if (q.includes('envio') || q.includes('envío') || q.includes('ezpeleta') || q.includes('quilmes') || q.includes('retirar')) {
+                return `Hacemos entregas sin cargo en <b>Ezpeleta</b> y <b>Quilmes centro</b>, y despachos a todo el país. También podés coordinar retiro en la zona.`;
+            }
+
+            if (q.includes('pago') || q.includes('tarjeta') || q.includes('transferencia') || q.includes('efectivo') || q.includes('alias')) {
+                return `Aceptamos <b>Mercado Pago / Tarjetas</b>, <b>Transferencia bancaria</b> (Alias: ESET.UNQ) y <b>efectivo</b> al retirar en Ezpeleta.`;
+            }
+
+            if (q.includes('talle') || q.includes('cambio') || q.includes('devolucion') || q.includes('devolución')) {
+                return `Si necesitás cambiar un talle o consultar medidas, escribinos a <b>esetunq@gmail.com</b> indicando el nombre de la prenda y te ayudamos.`;
+            }
+
+            const matches = products.filter(p =>
+                p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)
+            );
+            if (matches.length > 0 && q.length >= 3) {
+                return `Encontré esto para "<b>${rawText}</b>": ${matches.slice(0, 3).map(i => `${i.name} ($${i.price.toLocaleString('es-AR')})`).join(', ')}.`;
+            }
+
+            return `Puedo ayudarte a buscar prendas de <b>mujer, hombre, bebé o accesorios</b>, ver precios, consultar envíos en Ezpeleta/Quilmes o medios de pago. Si querés atención directa, escribinos a <b>esetunq@gmail.com</b>.`;
+        }
+
+        function handleChatSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+            const msgBox = document.getElementById('chat-messages');
+            msgBox.innerHTML += `<div class="text-right"><span class="bg-red-100 border border-red-200 p-2 rounded-lg inline-block text-slate-900">${text}</span></div>`;
+            input.value = '';
+            msgBox.scrollTop = msgBox.scrollHeight;
+
+            setTimeout(() => {
+                const reply = generateSmartReply(text);
+                msgBox.innerHTML += `<div class="bg-white border border-slate-200 p-2 rounded-lg max-w-[92%] text-slate-800">${reply}</div>`;
+                msgBox.scrollTop = msgBox.scrollHeight;
+            }, 350);
+        }
+
+        function toggleChatbot() {
+            const container = document.getElementById('chatbot-container');
+            container.classList.toggle('h-10');
+            container.classList.toggle('overflow-hidden');
+        }
+    </script>
+</body>
+</html>
