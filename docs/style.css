@@ -1,0 +1,121 @@
+/* Custom Styles - Casi Compras (ESET UNQ Edición Storefront) */
+
+body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    user-select: text;
+    background-color: #f8fafc;
+}
+
+.brand-title {
+    font-family: 'Space Grotesk', sans-serif;
+    letter-spacing: -0.02em;
+}
+
+.price-tag {
+    font-family: 'Space Grotesk', sans-serif;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Pestañas de navegación roja estilo storefront */
+.cg-nav-tab {
+    background-color: transparent;
+    color: #ffffff;
+    padding: 0.35rem 0.75rem;
+    border-radius: 0.45rem;
+    transition: all 0.15s ease;
+}
+
+.cg-nav-tab:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+.cg-nav-tab.active {
+    background-color: #ffffff;
+    color: #dc2626;
+    box-shadow: 0 2px 0 #991b1b;
+}
+
+/* Botón de carrito */
+.cg-cart-btn {
+    background-color: #fef2f2;
+    color: #dc2626;
+    border: 2px solid #dc2626;
+    padding: 0.4rem 0.85rem;
+    border-radius: 0.5rem;
+    font-weight: 800;
+    transition: all 0.15s ease;
+}
+
+.cg-cart-btn:hover {
+    background-color: #dc2626;
+    color: #ffffff;
+}
+
+.cg-cart-btn:hover span#cart-count {
+    background-color: #ffffff;
+    color: #dc2626;
+}
+
+/* Tarjetas de producto compactas estilo catálogo */
+.cg-card {
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.cg-card:hover {
+    transform: translateY(-2px);
+    border-color: #dc2626;
+    box-shadow: 0 10px 20px -10px rgba(220, 38, 38, 0.22);
+}
+
+/* Botones principales y secundarios */
+.cg-btn-primary {
+    background-color: #dc2626;
+    color: #ffffff;
+    border: 2px solid #991b1b;
+    box-shadow: 0 2px 0 #991b1b;
+}
+
+.cg-btn-primary:hover {
+    background-color: #b91c1c;
+}
+
+.cg-btn-primary:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 #991b1b;
+}
+
+.cg-btn-outline {
+    background-color: #ffffff;
+    color: #dc2626;
+    border: 2px solid #dc2626;
+}
+
+.cg-btn-outline:hover {
+    background-color: #fef2f2;
+}
+
+.cg-btn-soft {
+    background-color: #f1f5f9;
+    color: #0f172a;
+    border: 1.5px solid #cbd5e1;
+}
+
+.cg-btn-soft:hover {
+    background-color: #e2e8f0;
+    border-color: #94a3b8;
+}
+
+/* Scrollbar personalizado ESET (Rojo y Blanco) */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #ffffff;
+    border: 1px solid #dc2626;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #dc2626;
+    border-radius: 4px;
+}
